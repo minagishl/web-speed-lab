@@ -6,6 +6,7 @@ export function SpeedTest() {
 	const [isRunning, setIsRunning] = useState(false);
 	const [progress, setProgress] = useState<SpeedTestProgress | null>(null);
 	const [results, setResults] = useState<SpeedTestResult | null>(null);
+	const [copied, setCopied] = useState(false);
 
 	const handleStartTest = async () => {
 		setIsRunning(true);
@@ -22,6 +23,33 @@ export function SpeedTest() {
 			alert('Speed test failed. Please try again.');
 		} finally {
 			setIsRunning(false);
+		}
+	};
+
+	const shareToTwitter = () => {
+		if (!results) return;
+
+		const text = `My internet speed:\n↓ ${results.download.speedMbps.toFixed(1)} Mbps\n↑ ${results.upload.speedMbps.toFixed(
+			1
+		)} Mbps\nLatency: ${results.latency.averageMs.toFixed(0)} ms\n\nTested with Web Speed Lab`;
+		const url = window.location.href;
+		const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+		window.open(twitterUrl, '_blank', 'width=550,height=420');
+	};
+
+	const copyToClipboard = async () => {
+		if (!results) return;
+
+		const text = `My internet speed:\nDownload: ${results.download.speedMbps.toFixed(1)} Mbps\nUpload: ${results.upload.speedMbps.toFixed(
+			1
+		)} Mbps\nLatency: ${results.latency.averageMs.toFixed(0)} ms\n\nTested with Web Speed Lab - ${window.location.href}`;
+
+		try {
+			await navigator.clipboard.writeText(text);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+		} catch (err) {
+			console.error('Failed to copy:', err);
 		}
 	};
 
@@ -96,7 +124,27 @@ export function SpeedTest() {
 							</div>
 						</div>
 
-						<div className="flex justify-center pt-4">
+						<div className="border-t border-gray-200 pt-8">
+							<div className="text-center mb-4 text-sm text-gray-500 uppercase tracking-wide">Share Results</div>
+							<div className="flex justify-center gap-3">
+								<button
+									onClick={shareToTwitter}
+									className="px-6 py-3 border border-gray-300 text-black text-sm font-medium hover:bg-gray-50 transition-colors"
+									title="Share on Twitter"
+								>
+									Share on Twitter
+								</button>
+								<button
+									onClick={copyToClipboard}
+									className="px-6 py-3 border border-gray-300 text-black text-sm font-medium hover:bg-gray-50 transition-colors"
+									title="Copy to clipboard"
+								>
+									{copied ? 'Copied!' : 'Copy Link'}
+								</button>
+							</div>
+						</div>
+
+						<div className="flex justify-center pt-8">
 							<button
 								onClick={handleStartTest}
 								className="px-12 py-4 bg-black text-white text-lg font-medium hover:bg-gray-800 transition-colors"
