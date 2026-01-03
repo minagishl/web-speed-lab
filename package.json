@@ -1,0 +1,35 @@
+{
+	"name": "web-speed-lab",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"dev": "bun run generate:testfiles && wrangler dev",
+		"build": "bun run generate:testfiles && bun run build:client && bun run build:server && bun run copy:testfiles",
+		"build:client": "vite build --config vite.config.client.ts",
+		"build:server": "vite build --config vite.config.server.ts",
+		"generate:testfiles": "bun run scripts/generate-test-files.ts",
+		"copy:testfiles": "cp -r public/test-files dist/client/",
+		"preview": "wrangler dev",
+		"deploy": "bun run build && wrangler deploy",
+		"test": "vitest",
+		"cf-typegen": "wrangler types"
+	},
+	"devDependencies": {
+		"@cloudflare/vitest-pool-workers": "^0.8.19",
+		"@tailwindcss/vite": "^4.1.18",
+		"@types/react": "^19.2.7",
+		"@types/react-dom": "^19.2.3",
+		"@vitejs/plugin-react": "^5.1.2",
+		"react": "^19.2.3",
+		"react-dom": "^19.2.3",
+		"tailwindcss": "^4.1.18",
+		"typescript": "^5.5.2",
+		"vite": "^7.3.0",
+		"vitest": "~3.2.0",
+		"wrangler": "^4.54.0"
+	},
+	"dependencies": {
+		"@types/node": "^25.0.3",
+		"hono": "^4.11.3"
+	}
+}
